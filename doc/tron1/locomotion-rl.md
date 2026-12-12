@@ -845,6 +845,7 @@ DISPLAY=:1 gnome-terminal --title "보행 학습 v9" -- bash -c "bash tron1_open
   `train_ppo_gpu.py --foot sf --init <시작 정책> --init-std <탐색> --impl warp --envs 4096 --minutes <45|60> --seed 1|2 --ck-min 5 --out runs/gait_vN/seed1|2`
   를 시드 1·2 차례로 → 끝나면 `eval_policy.py` 로 배포 정책·이전 후보·새 best/final 을 함께 평가(`runs/gait_vN/eval.json`·`eval.log`) → `runs/gait_vN/DONE`.
 - 결과물: `runs/gait_vN/seedS/{best.npz, final.npz, ckNNNmin.npz, log.json}`, 학습 출력 `runs/gait_vN/seedS.log` (`runs/` 는 git 에 넣지 않음).
+- 새로 clone 한 PC 에는 `runs/` 의 시작 정책이 없다. v4·v5 는 배포 정책에서 시작하므로 바로 되고, v6 이후는 앞 판부터 차례로 학습해야 한다 (v5 → v6 → v7 → v8·v9, v9 → v10). 없으면 스크립트가 학습 전에 멈추고 필요한 판을 알려 준다.
 
 **② 학습 중 보기** (선택, 학습과 같은 PC). `train_ppo_gpu.sh`·`train_ppo_cpu.sh` 는 화면이 있으면 아래 두 창을 자동으로 띄운다(`VIEW=0` 으로 끔, 중간 정책 간격 `CK_MIN` 분, 기본 2). `gait_runs` 스크립트처럼 학습기를 직접 부를 때는 직접 띄운다.
 ```bash

@@ -357,7 +357,7 @@ class BipedOpenArmSim(W.OpenArmSimBase):
 
     def set_box_pose(self, name, x, y, yaw=0.0):
         """상자(freejoint)를 월드 (x, y) 에 방향 yaw[rad] 로 옮긴다. 높이는 MJCF 의 처음 높이(작업대 위) 그대로.
-        반복 집기 시험에서 상자 위치·방향을 바꿔 보려고 (tools/validation/pick_series.sh)."""
+        반복 집기 시험에서 상자 위치·방향을 바꿔 보려고 (tools/validation/series_run.sh)."""
         b = self.m.body(name)
         a = self.m.jnt_qposadr[self.m.body_jntadr[b.id]]
         v = self.m.jnt_dofadr[self.m.body_jntadr[b.id]]
