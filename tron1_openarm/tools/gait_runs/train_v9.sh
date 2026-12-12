@@ -10,6 +10,16 @@ cd $T1/rl
 export TRON1_HAND_F=25 TRON1_REACH_P=0.35 TRON1_STAND_FEET=5 TRON1_STAND_LOAD=3 TRON1_STAND_TWIST=5 \
        TRON1_STAND_TILT=4 TRON1_EP_S=60 TRON1_STAND_LONG_MAX_S=50 \
        TRON1_VY=0.35 TRON1_VY_P=0.6 TRON1_CLEAR=100 TRON1_CLEAR_ADAPT=1 TRON1_TRACK_VY=3 TRON1_WALK_HEADING=2 TRON1_STAND_LIFT=2 TRON1_STAND_PLANTED=1 TRON1_FD_SIDE=0.3 TRON1_CMD_MIX=v9 TRON1_HOLD=1 TRON1_STAND_SWAY=1 TRON1_STAND_YAW=6
+# 시작 정책·비교 정책은 앞 판의 학습 결과 (runs/ 는 git 에 없음) → 없으면 학습 전에 멈춘다
+for p in "$T1/runs/gait_v7/seed1/best.npz"; do
+  if [ ! -f "$p" ]; then
+    n=${p#"$T1"/runs/gait_}; n=${n%%/*}
+    echo "[오류] 필요한 정책이 없습니다: $p" >&2
+    echo "       먼저 앞 판을 학습하세요: bash tron1_openarm/tools/gait_runs/train_$n.sh" >&2
+    echo "       (배포 정책에서 시작하는 일반 학습은 bash tron1_openarm/scripts/train_ppo_gpu.sh 30 sf)" >&2
+    exit 1
+  fi
+done
 OUT=$T1/runs/gait_v9
 mkdir -p $OUT
 for s in 1 2; do

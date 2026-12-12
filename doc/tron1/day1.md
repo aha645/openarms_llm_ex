@@ -74,7 +74,7 @@ tron1_openarm/src/tron1_openarm_sim/
 
 | 장 | 바퀴형 | TRON1 이족 |
 |---|---|---|
-| 1-01 MuJoCo | `python3 -m mujoco.viewer --mjcf=mobile_openarm/src/mobile_openarm_sim/mjcf/world.xml` | `python3 tron1_openarm/src/tron1_openarm_sim/tools/selftest_tron1.py` (뷰어만 열면 정책이 없어 주저앉음) |
+| 1-01 MuJoCo | `python3 -m mujoco.viewer --mjcf=mobile_openarm/src/mobile_openarm_sim/mjcf/world.xml` | `python3 tron1_openarm/src/tron1_openarm_sim/tools/selftest_tron1.py sf/world_light.xml` (뷰어만 열면 정책이 없어 주저앉음) |
 | 1-02 브리지 | `ros2 launch mobile_openarm_sim sim.launch.py` | `ros2 launch tron1_openarm_sim sim.launch.py` |
 | 1-03 TF | `tools/mjcf_to_urdf.py` | `tools/make_urdf_tron1.py`, `view_frames` 에 다리 링크 추가 |
 | 1-04 SLAM | `ros2 launch mobile_openarm_sim slam.launch.py` | `ros2 launch tron1_openarm_sim slam.launch.py` |

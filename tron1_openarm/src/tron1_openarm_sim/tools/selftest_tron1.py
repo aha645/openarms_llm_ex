@@ -3,6 +3,7 @@
 
     python3 selftest_tron1.py [world.xml|world_light.xml|sf/world_light.xml] [정책.npz]
   정책을 빼면 월드에 맞는 기본 정책(sf/ 이면 tron1sf_openarm_policy.npz, 아니면 tron1_openarm_policy.npz)을 쓴다.
+  월드는 mjcf/ 기준, 정책은 현재 폴더 → 패키지 폴더(src/tron1_openarm_sim) 순서로 찾으므로 어느 폴더에서 실행해도 된다.
 
 바퀴형 tools/selftest.py 와 같은 생각: ROS 를 켜기 전에 물리·센서·보행이 맞는지 먼저 확인한다.
 """
@@ -22,6 +23,8 @@ from tron1_openarm_sim.biped_core import BipedOpenArmSim  # noqa: E402
 WORLD = os.path.join(PKG, "mjcf", sys.argv[1] if len(sys.argv) > 1 else "world_light.xml")
 _default_pol = "tron1sf_openarm_policy.npz" if (sys.argv[1:2] or [""])[0].startswith("sf/") else "tron1_openarm_policy.npz"
 POLICY = sys.argv[2] if len(sys.argv) > 2 else os.path.join(PKG, "deployed_policies", _default_pol)
+if not os.path.exists(POLICY) and os.path.exists(os.path.join(PKG, POLICY)):
+    POLICY = os.path.join(PKG, POLICY)      # 저장소 루트에서 deployed_policies/... 로 부른 경우
 results = []
 
 

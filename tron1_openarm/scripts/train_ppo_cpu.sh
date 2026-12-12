@@ -33,7 +33,8 @@ fi
 "${PY[@]}" train_ppo_cpu.py --foot "$FOOT" --minutes "$MIN" --out "$RUN" --ck-min "${CK_MIN:-2}" "$@" | tee "$RUN.log"
 # 배포 조건(실습 월드·메시 발·물리 2 ms)에서 시작 정책과 비교. 결과는 run 폴더에만 저장 (커밋된 eval_results.json 은 그대로)
 BASE=$T1/src/tron1_openarm_sim/deployed_policies/$([ "$FOOT" = sf ] && echo tron1sf_openarm_policy.npz || echo tron1_openarm_policy.npz)
+# best.npz 는 학습 반복이 크리틱 준비 구간(기본 20)+20 을 넘어야 생긴다. 아주 짧은 학습이면 final.npz 만 평가
 CAND=("$RUN/final.npz"); [ -f "$RUN/best.npz" ] && CAND=("$RUN/best.npz" "$RUN/final.npz")
 "${PY[@]}" eval_policy.py "$BASE" "${CAND[@]}" --out="$RUN/eval.json"
 echo "평가 결과: $RUN/eval.json  (위 표: 첫 블록 = 지금 배포 정책, 다음 = 이번 학습)"
-echo "좋으면 배포 정책 교체 (먼저 원본 백업): cp $RUN/best.npz $BASE"
+echo "좋으면 배포 정책 교체 (먼저 원본 백업): cp ${CAND[0]} $BASE"
