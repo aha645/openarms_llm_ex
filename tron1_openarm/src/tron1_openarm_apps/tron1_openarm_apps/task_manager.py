@@ -10,6 +10,7 @@
     ros2 topic pub --once /task/command std_msgs/String "{data: '빨간 상자를 왼쪽 작업대로 옮기고 돌아와'}"
 """
 import json
+import math
 import threading
 import time
 import traceback
@@ -77,26 +78,40 @@ class TaskManager:
             self.worker.start()
 
     # ------------------------------------------------------------------
-    def make_plan(self, command):
+    STATION_NEAR = 1.0       # 기억한 위치에서 이보다 멀면 다른 방법(RViz 목표 등)으로 움직인 것으로 본다 [m] (도킹·옆걸음은 0.6 m 안)
+
+    def robot_state(self):
+        """계획을 시작할 때의 (위치 이름, 들고 있는 상자). 위치를 모르면 'unknown' → 계획에 이동 단계가 들어간다."""
+        loc = self.location
+        pose = self.sk.robot_pose()
+        if loc in self.sk.locations and pose is not None:
+            x, y = self.sk.locations[loc][:2]
+            if math.hypot(pose[0] - x, pose[1] - y) > self.STATION_NEAR:
+                self.sk.log(f"[task] 로봇이 {loc} 에서 벗어나 있음 → 위치를 모르는 것으로 보고 계획")
+                loc = self.location = None
+        return loc or "unknown", next((o for o in self.sk.holding.values() if o), None)
+
+    def make_plan(self, command, location, holding):
         planner = self.sk.get_parameter("planner").value
         sides = table_sides(self.sk.world, self.start_xy)
         if planner == "offline":
-            return plan_offline(command, sides), "offline"
+            return plan_offline(command, sides, location, holding), "offline"
         try:
             model = self.sk.get_parameter("model").value or None
-            return plan_with_llm(command, model=model, sides=sides), "llm"
+            return plan_with_llm(command, model=model, sides=sides, location=location, holding=holding), "llm"
         except Exception as e:  # noqa: BLE001
             if self.sk.get_parameter("fallback_offline").value:
                 self.sk.log(f"LLM 실패 → 오프라인 계획 사용: {e}")
-                return plan_offline(command, sides), "offline(fallback)"
+                return plan_offline(command, sides, location, holding), "offline(fallback)"
             raise
 
     def run(self, command):
         t0 = time.time()
         self.set(state="planning", command=command, steps=[], current=-1, message="계획 중...", warnings=[])
         try:
-            plan, used = self.make_plan(command)
-            steps, warns = validate_plan(plan, start_location=self.location or "unknown")
+            location, holding = self.robot_state()
+            plan, used = self.make_plan(command, location, holding)
+            steps, warns = validate_plan(plan, start_location=location, holding=holding)
         except Exception as e:  # noqa: BLE001
             self.set(state="rejected", message=str(e))
             self.sk.log(f"[task] 거부: {e}")
